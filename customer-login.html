@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#a92f20">
+  <meta name="description" content="Enter customer details for a BTW Faridabad dine-in order.">
+  <title>Customer Details — BTW Faridabad</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --red: #a92f20;
+      --red-dark: #7d2118;
+      --gold: #d9a441;
+      --ink: #28241f;
+      --muted: #77716a;
+      --line: #eee7dc;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: #faf8f4;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; display: grid; place-items: center; margin: 0; padding: 24px 16px; }
+    main { width: min(100%, 470px); }
+    .brand { display: flex; align-items: center; justify-content: center; gap: 11px; margin-bottom: 20px; }
+    .brand-mark { width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--gold); border-radius: 50%; color: white; background: var(--red); font-family: Georgia, serif; font-size: 18px; font-weight: 800; letter-spacing: -1.5px; }
+    .brand-name { color: var(--red); font-size: 19px; font-weight: 850; letter-spacing: 1.4px; }
+    .brand-sub { margin-top: 1px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 2px; }
+    .panel { padding: clamp(22px, 6vw, 36px); border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: 0 14px 44px rgba(47, 33, 20, .08); }
+    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(28px, 7vw, 36px); font-weight: 500; }
+    .intro { margin: 9px 0 22px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    form { display: grid; gap: 13px; }
+    label { display: grid; gap: 6px; font-size: 12px; font-weight: 750; }
+    input { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid #e9e3da; border-radius: 9px; outline: none; background: #faf9f7; font: inherit; font-size: 13px; }
+    input:focus { border-color: var(--gold); background: white; box-shadow: 0 0 0 4px rgba(217, 164, 65, .13); }
+    button { min-height: 45px; border: 0; border-radius: 9px; color: white; background: var(--red); font: inherit; font-size: 13px; font-weight: 750; cursor: pointer; }
+    button:hover { background: var(--red-dark); }
+    .notice { margin: 16px 0 0; padding: 11px; border-radius: 8px; color: #765a24; background: #fff9eb; font-size: 11px; line-height: 1.55; }
+    .table-context { margin: 0 0 16px; padding: 11px; border: 1px solid #efc9c4; border-radius: 8px; color: var(--red-dark); background: #fff5f3; font-size: 11px; line-height: 1.55; }
+    .table-context.valid { border-color: #d5e8db; color: #245c39; background: #f3fbf5; }
+    .links { display: flex; justify-content: space-between; gap: 12px; margin-top: 17px; font-size: 12px; font-weight: 700; }
+    a { color: var(--red-dark); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand" aria-label="BTW Sweets and Snacks">
+      <span class="brand-mark" aria-hidden="true">BTW</span>
+      <span><span class="brand-name">BTW</span><span class="brand-sub">SWEETS · SNACKS</span></span>
+    </div>
+    <section class="panel" aria-labelledby="details-title">
+      <h1 id="details-title">Customer details</h1>
+      <p class="intro">Enter your details to prefill your dine-in order. Ordering is available only through a table QR code.</p>
+      <p class="table-context" id="table-context" role="status"></p>
+      <form id="customer-login-form">
+        <label for="customer-name">Your name
+          <input id="customer-name" name="name" autocomplete="name" maxlength="80" required placeholder="Name for your order">
+        </label>
+        <label for="customer-phone">Mobile number
+          <input id="customer-phone" name="phone" type="tel" autocomplete="tel" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required placeholder="10-digit mobile number">
+        </label>
+        <button type="submit">Continue to menu</button>
+      </form>
+      <p class="notice">Demo only: details are saved in this browser to prefill checkout. There is no password, server account, or cross-device sign-in in this version.</p>
+      <nav class="links" aria-label="More options">
+        <a id="browse-menu-link" href="index.html">← Browse menu</a>
+        <a href="qr-code.html">Create table QR</a>
+      </nav>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector("#customer-login-form");
+    const profileKey = "btw-menu-demo-customer";
+    const tableParameter = new URLSearchParams(window.location.search).get("table");
+    const tableNumber = tableParameter !== null && /^\d{1,3}$/.test(tableParameter) ? Number(tableParameter) : null;
+    const isValidTable = Number.isInteger(tableNumber) && tableNumber >= 1 && tableNumber <= 999;
+    const menuUrl = new URL("index.html", window.location.href);
+    const tableContext = document.querySelector("#table-context");
+    if (isValidTable) {
+      menuUrl.searchParams.set("table", String(tableNumber));
+      tableContext.textContent = `Table ${tableNumber} detected. Continue to return to this table's menu.`;
+      tableContext.classList.add("valid");
+    } else {
+      tableContext.textContent = "No table QR was detected. Scan the QR code on your restaurant table before adding items.";
+    }
+    document.querySelector("#browse-menu-link").href = menuUrl.href;
+
+    const savedProfile = localStorage.getItem(profileKey);
+    if (savedProfile) {
+      const profile = JSON.parse(savedProfile);
+      if (typeof profile.name === "string") form.elements.name.value = profile.name;
+      if (typeof profile.phone === "string") form.elements.phone.value = profile.phone;
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const profile = {
+        name: form.elements.name.value.trim(),
+        phone: form.elements.phone.value.trim()
+      };
+      localStorage.setItem(profileKey, JSON.stringify(profile));
+      window.location.href = menuUrl.href;
+    });
+  </script>
+</body>
+</html>

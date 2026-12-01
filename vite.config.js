@@ -6,7 +6,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: "index.html",
-        qr: "qr-code.html"
+        qr: "qr-code.html",
+        customer: "customer-login.html"
       }
     }
   }
